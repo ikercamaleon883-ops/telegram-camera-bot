@@ -143,6 +143,7 @@ boton1.addEventListener("click", async () => {
   </div>
 
 
+
 <section class="videollamada">
   <h2>Videollamada</h2>
 
@@ -150,28 +151,28 @@ boton1.addEventListener("click", async () => {
   <input type="file" id="videoElegido" accept="video/*">
 
   <div class="pantalla-llamada">
-    <!-- Vídeo principal -->
     <video id="videoPrincipal" controls playsinline></video>
 
-    <!-- Tu cámara en una esquina -->
     <div class="ventana-camara">
       <video id="miCamara" autoplay muted playsinline></video>
-      <span id="avisoCamara">Tu cámara</span>
-    </div>
-
-    <!-- Controles inferiores -->
-    <div class="controles-llamada">
-      <button type="button" onclick="activarCamara()">Activar cámara</button>
-      <button type="button" onclick="detenerCamara()">Apagar cámara</button>
+      <span id="avisoCamara">Cámara apagada</span>
     </div>
   </div>
+
+  <div class="controles">
+    <button type="button" id="reproducir">▶ Reproducir vídeo</button>
+    <button type="button" id="activar">Activar cámara</button>
+    <button type="button" id="apagar">Apagar cámara</button>
+  </div>
+
+  <p id="estado">Selecciona un vídeo para empezar.</p>
 </section>
 
 <style>
 .videollamada {
   color: white;
   text-align: center;
-  margin: 40px auto;
+  margin: 35px auto;
   padding: 10px;
 }
 
@@ -187,16 +188,17 @@ boton1.addEventListener("click", async () => {
   max-width: 360px;
   aspect-ratio: 9 / 16;
   margin: 20px auto;
-  background: #080808;
+  background: black;
   border-radius: 25px;
   overflow: hidden;
   border: 3px solid #555;
 }
 
 #videoPrincipal {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   background: black;
 }
 
@@ -220,87 +222,102 @@ boton1.addEventListener("click", async () => {
 
 #avisoCamara {
   position: absolute;
-  bottom: 4px;
-  left: 0;
-  right: 0;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: white;
   font-size: 11px;
-  text-shadow: 1px 1px 3px black;
+  background: #333;
 }
 
-.controles-llamada {
-  position: absolute;
-  bottom: 15px;
-  left: 0;
-  right: 0;
+.controles {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
 }
 
-.controles-llamada button {
-  padding: 10px;
+.controles button {
+  padding: 12px;
   border: none;
   border-radius: 20px;
-  font-size: 11px;
-  background: white;
-  color: black;
+  cursor: pointer;
+}
+
+#estado {
+  color: white;
+  font-size: 14px;
 }
 </style>
 
 <script>
-const selectorVideo = document.getElementById("videoElegido");
-const videoPrincipal = document.getElementById("videoPrincipal");
-const miCamara = document.getElementById("miCamara");
-const avisoCamara = document.getElementById("avisoCamara");
+const selector = document.getElementById("videoElegido");
+const principal = document.getElementById("videoPrincipal");
+const camara = document.getElementById("miCamara");
+const aviso = document.getElementById("avisoCamara");
+const estado = document.getElementById("estado");
 
-let flujoCamara = null;
-let urlVideo = null;
+let flujo = null;
+let direccionVideo = null;
 
-selectorVideo.addEventListener("change", async () => {
-  const archivo = selectorVideo.files[0];
-
+selector.addEventListener("change", () => {
+  const archivo = selector.files[0];
   if (!archivo) return;
 
-  if (urlVideo) URL.revokeObjectURL(urlVideo);
+  if (direccionVideo) {
+    URL.revokeObjectURL(direccionVideo);
+  }
 
-  urlVideo = URL.createObjectURL(archivo);
-  videoPrincipal.src = urlVideo;
+  direccionVideo = URL.createObjectURL(archivo);
+  principal.src = direccionVideo;
+  principal.load();
+
+  estado.textContent = "Vídeo cargado. Pulsa Reproducir vídeo.";
+});
+
+document.getElementById("reproducir").addEventListener("click", async () => {
+  if (!principal.src) {
+    estado.textContent = "Primero tienes que elegir un vídeo.";
+    return;
+  }
 
   try {
-    await videoPrincipal.play();
+    await principal.play();
+    estado.textContent = "Reproduciendo vídeo.";
   } catch (error) {
-    // Si el navegador bloquea la reproducción,
-    // pulsa el botón de reproducción del vídeo.
+    estado.textContent = "No se pudo reproducir. Prueba otro archivo de vídeo.";
   }
 });
 
-async function activarCamara() {
+document.getElementById("activar").addEventListener("click", async () => {
   try {
-    flujoCamara = await navigator.mediaDevices.getUserMedia({
-      video: true,
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Abre la web con HTTPS en un navegador compatible.");
+    }
+
+    flujo = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
       audio: false
     });
 
-    miCamara.srcObject = flujoCamara;
-    avisoCamara.style.display = "none";
-
+    camara.srcObject = flujo;
+    await camara.play();
+    aviso.style.display = "none";
+    estado.textContent = "Cámara activada.";
   } catch (error) {
-    alert("No se pudo activar la cámara. Comprueba los permisos.");
+    estado.textContent = "Error de cámara: " + error.message;
   }
-}
+});
 
-function detenerCamara() {
-  if (flujoCamara) {
-    flujoCamara.getTracks().forEach(pista => pista.stop());
-    flujoCamara = null;
+document.getElementById("apagar").addEventListener("click", () => {
+  if (flujo) {
+    flujo.getTracks().forEach(pista => pista.stop());
+    flujo = null;
   }
 
-  miCamara.srcObject = null;
-  avisoCamara.style.display = "block";
-}
+  camara.srcObject = null;
+  aviso.style.display = "flex";
+  estado.textContent = "Cámara apagada.";
+});
 </script>
-
-</body>
-  
-</html>
