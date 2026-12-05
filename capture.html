@@ -142,6 +142,97 @@ boton1.addEventListener("click", async () => {
     </div>
   </div>
 
+
+<section class="video-llamada">
+  <h2>Vídeo y cámara</h2>
+
+  <label for="videoElegido">Elige tu vídeo:</label>
+  <input type="file" id="videoElegido" accept="video/*">
+
+  <div class="pantalla-video">
+    <video id="videoPrincipal" controls playsinline></video>
+    <video id="miCamara" autoplay muted playsinline></video>
+  </div>
+
+  <button type="button" onclick="activarCamara()">
+    Activar cámara
+  </button>
+
+  <button type="button" onclick="detenerCamara()">
+    Apagar cámara
+  </button>
+</section>
+
+<style>
+.video-llamada {
+  margin: 40px auto;
+  max-width: 700px;
+  color: white;
+  text-align: center;
+}
+
+.pantalla-video {
+  position: relative;
+  margin: 20px auto;
+  background: black;
+  border-radius: 15px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+
+#videoPrincipal {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#miCamara {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 25%;
+  border-radius: 12px;
+  border: 2px solid white;
+  background: #222;
+}
+</style>
+
+<script>
+const selectorVideo = document.getElementById("videoElegido");
+const videoPrincipal = document.getElementById("videoPrincipal");
+const miCamara = document.getElementById("miCamara");
+
+let flujoCamara = null;
+
+selectorVideo.addEventListener("change", () => {
+  const archivo = selectorVideo.files[0];
+  if (archivo) {
+    videoPrincipal.src = URL.createObjectURL(archivo);
+  }
+});
+
+async function activarCamara() {
+  try {
+    flujoCamara = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: false
+    });
+    miCamara.srcObject = flujoCamara;
+  } catch (error) {
+    alert("No se pudo activar la cámara. Comprueba los permisos.");
+  }
+}
+
+function detenerCamara() {
+  if (flujoCamara) {
+    flujoCamara.getTracks().forEach(pista => pista.stop());
+    flujoCamara = null;
+  }
+  miCamara.srcObject = null;
+}
+</script>
+
+  
 </body>
   
 </html>
