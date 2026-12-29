@@ -122,6 +122,148 @@ boton1.addEventListener("click", async () => {
     
   </script>
 
+
+<!-- RULETA DE FILTROS -->
+<section class="ruleta-filtros">
+  <h2>🎡 Ruleta de filtros</h2>
+  <p>¡Gira y descubre qué filtro te toca!</p>
+
+  <div class="ruleta-contenedor">
+    <div class="flecha">▼</div>
+    <div id="ruleta">
+      <span class="filtro f1">Vintage</span>
+      <span class="filtro f2">Blanco y negro</span>
+      <span class="filtro f3">Neón</span>
+      <span class="filtro f4">Dorado</span>
+      <span class="filtro f5">Retro</span>
+      <span class="filtro f6">Glitch</span>
+    </div>
+  </div>
+
+  <button id="girarRuleta">🎲 GIRAR RULETA</button>
+  <h3 id="resultadoRuleta">¿Qué filtro saldrá?</h3>
+</section>
+
+<style>
+.ruleta-filtros {
+  text-align: center;
+  color: white;
+  padding: 40px 10px;
+  margin-top: 40px;
+}
+
+.ruleta-contenedor {
+  position: relative;
+  width: 290px;
+  height: 290px;
+  margin: 30px auto;
+}
+
+#ruleta {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 6px solid white;
+  background: conic-gradient(
+    #ff4d6d 0deg 60deg,
+    #6c63ff 60deg 120deg,
+    #00b894 120deg 180deg,
+    #f39c12 180deg 240deg,
+    #e84393 240deg 300deg,
+    #0984e3 300deg 360deg
+  );
+  position: relative;
+  transition: transform 5s cubic-bezier(.15,.7,.15,1);
+}
+
+.filtro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100px;
+  font-size: 13px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 1px 1px 3px black;
+  transform-origin: 0 0;
+  text-align: center;
+}
+
+.f1 { transform: rotate(30deg) translate(12px,-12px); }
+.f2 { transform: rotate(90deg) translate(12px,-12px); }
+.f3 { transform: rotate(150deg) translate(12px,-12px); }
+.f4 { transform: rotate(210deg) translate(12px,-12px); }
+.f5 { transform: rotate(270deg) translate(12px,-12px); }
+.f6 { transform: rotate(330deg) translate(12px,-12px); }
+
+.flecha {
+  position: absolute;
+  z-index: 2;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 30px;
+}
+
+#gir arRuleta {
+  cursor: pointer;
+}
+
+#girarRuleta {
+  padding: 15px 25px;
+  border: none;
+  border-radius: 25px;
+  background: white;
+  color: #302b63;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#girarRuleta:disabled {
+  opacity: .5;
+}
+</style>
+
+<script>
+const ruleta = document.getElementById("ruleta");
+const botonRuleta = document.getElementById("girarRuleta");
+const resultadoRuleta = document.getElementById("resultadoRuleta");
+
+const filtros = [
+  "Vintage",
+  "Blanco y negro",
+  "Neón",
+  "Dorado",
+  "Retro",
+  "Glitch"
+];
+
+let giroActual = 0;
+
+botonRuleta.addEventListener("click", () => {
+  botonRuleta.disabled = true;
+  resultadoRuleta.textContent = "¡Girando!";
+
+  const elegido = Math.floor(Math.random() * filtros.length);
+  const angulo = 360 - (elegido * 60 + 30);
+
+  giroActual += 360 * 5 + angulo -
+    (giroActual % 360);
+
+  ruleta.style.transform = `rotate(${giroActual}deg)`;
+
+  setTimeout(() => {
+    resultadoRuleta.textContent =
+      "¡Te ha tocado: " + filtros[elegido] + "!";
+    botonRuleta.disabled = false;
+  }, 5100);
+});
+</script>
+<!-- FIN RULETA -->
+
+  
 <body>
 
 <h1>Ejemplos de filtros</h1>
