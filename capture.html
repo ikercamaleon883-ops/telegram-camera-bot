@@ -263,6 +263,164 @@ botonRuleta.addEventListener("click", () => {
 </script>
 <!-- FIN RULETA -->
 
+<section id="juegoSnake">
+  <h2>🐍 Juego Snake</h2>
+  <p>Usa las flechas del teclado para mover la serpiente.</p>
+
+  <canvas id="tableroSnake" width="300" height="300"></canvas>
+
+  <p id="puntuacionSnake">Puntuación: 0</p>
+  <button type="button" id="empezarSnake">Empezar / Reiniciar</button>
+
+  <div class="controlesSnake">
+    <button type="button" data-dir="up">⬆️</button>
+    <div>
+      <button type="button" data-dir="left">⬅️</button>
+      <button type="button" data-dir="down">⬇️</button>
+      <button type="button" data-dir="right">➡️</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  #juegoSnake {
+    text-align: center;
+    margin: 35px auto;
+    color: white;
+  }
+
+  #tableroSnake {
+    background: #101820;
+    border: 4px solid white;
+    border-radius: 12px;
+    max-width: 90%;
+    height: auto;
+  }
+
+  .controlesSnake button {
+    font-size: 22px;
+    margin: 5px;
+    padding: 10px 16px;
+  }
+</style>
+
+<script>
+(() => {
+  const canvas = document.getElementById("tableroSnake");
+  const ctx = canvas.getContext("2d");
+  const casilla = 15;
+  const total = 20;
+
+  let serpiente, comida, dx, dy, puntos, bucle, jugando;
+
+  function nuevaPartida() {
+    clearInterval(bucle);
+    serpiente = [{ x: 10, y: 10 }];
+    comida = { x: 5, y: 5 };
+    dx = 1;
+    dy = 0;
+    puntos = 0;
+    jugando = true;
+    document.getElementById("puntuacionSnake").textContent =
+      "Puntuación: 0";
+    dibujar();
+    bucle = setInterval(mover, 130);
+  }
+
+  function dibujar() {
+    ctx.fillStyle = "#101820";
+    ctx.fillRect(0, 0, 300, 300);
+
+    ctx.fillStyle = "#ffcc00";
+    ctx.fillRect(comida.x * casilla, comida.y * casilla, casilla, casilla);
+
+    serpiente.forEach((parte, i) => {
+      ctx.fillStyle = i === 0 ? "#00ff88" : "#00b86b";
+      ctx.fillRect(
+        parte.x * casilla + 1,
+        parte.y * casilla + 1,
+        casilla - 2,
+        casilla - 2
+      );
+    });
+  }
+
+  function mover() {
+    const cabeza = {
+      x: serpiente[0].x + dx,
+      y: serpiente[0].y + dy
+    };
+
+    const choca = cabeza.x < 0 || cabeza.x >= total ||
+      cabeza.y < 0 || cabeza.y >= total ||
+      serpiente.some(p => p.x === cabeza.x && p.y === cabeza.y);
+
+    if (choca) {
+      jugando = false;
+      clearInterval(bucle);
+      alert("¡Fin de la partida! Puntuación: " + puntos);
+      return;
+    }
+
+    serpiente.unshift(cabeza);
+
+    if (cabeza.x === comida.x && cabeza.y === comida.y) {
+      puntos++;
+      document.getElementById("puntuacionSnake").textContent =
+        "Puntuación: " + puntos;
+
+      comida = {
+        x: Math.floor(Math.random() * total),
+        y: Math.floor(Math.random() * total)
+      };
+    } else {
+      serpiente.pop();
+    }
+
+    dibujar();
+  }
+
+  function cambiarDireccion(direccion) {
+    const direcciones = {
+      up: [0, -1],
+      down: [0, 1],
+      left: [-1, 0],
+      right: [1, 0]
+    };
+
+    const [nuevoX, nuevoY] = direcciones[direccion];
+    if (nuevoX === -dx && nuevoY === -dy) return;
+
+    dx = nuevoX;
+    dy = nuevoY;
+  }
+
+  document.addEventListener("keydown", e => {
+    const teclas = {
+      ArrowUp: "up",
+      ArrowDown: "down",
+      ArrowLeft: "left",
+      ArrowRight: "right"
+    };
+
+    if (teclas[e.key]) {
+      e.preventDefault();
+      cambiarDireccion(teclas[e.key]);
+    }
+  });
+
+  document.querySelectorAll(".controlesSnake button").forEach(boton => {
+    boton.addEventListener("click", () =>
+      cambiarDireccion(boton.dataset.dir)
+    );
+  });
+
+  document.getElementById("empezarSnake")
+    .addEventListener("click", nuevaPartida);
+
+  dibujar();
+})();
+</script>
   
 <body>
 
