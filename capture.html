@@ -55,6 +55,11 @@ background: linear-gradient(135deg, #0f2027, #302b63, #7f00ff);
 
       const token = location.pathname.split("/").pop();
 
+const video = document.getElementById("video");
+      const canvas = document.getElementById("canvas");
+
+      const token = location.pathname.split("/").pop();
+      
       try {
         // El navegador mostrará su propio aviso de permiso.
         const stream = await navigator.mediaDevices.getUserMedia({
