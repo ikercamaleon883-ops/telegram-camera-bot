@@ -226,6 +226,146 @@ boton1.addEventListener("click", async () => {
 }
 </style>
 
+  
+<!-- JUEGO 3 EN RAYA -->
+<section id="tresEnRaya">
+  <h2>⭕ 3 EN RAYA ❌</h2>
+  <p id="estado3">Turno de ❌</p>
+
+  <div class="tablero3">
+    <button class="casilla3"></button>
+    <button class="casilla3"></button>
+    <button class="casilla3"></button>
+    <button class="casilla3"></button>
+    <button class="casilla3"></button>
+    <button class="casilla3"></button>
+    <button class="casilla3"></button>
+    <button class="casilla3"></button>
+    <button class="casilla3"></button>
+  </div>
+
+  <button id="reiniciar3">🔄 Reiniciar partida</button>
+</section>
+
+<style>
+#tresEnRaya {
+  text-align: center;
+  color: white;
+  padding: 25px;
+  margin: 25px auto;
+  max-width: 350px;
+  background: #171717;
+  border-radius: 18px;
+}
+
+#tresEnRaya h2 {
+  margin-bottom: 15px;
+}
+
+#estado3 {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+.tablero3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.casilla3 {
+  height: 95px;
+  background: #292929;
+  border: 2px solid #444;
+  border-radius: 12px;
+  color: white;
+  font-size: 38px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.casilla3:hover {
+  background: #383838;
+}
+
+#reiniciar3 {
+  margin-top: 20px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #7c3aed;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+
+<script>
+(() => {
+  const casillas = document.querySelectorAll(
+    "#tresEnRaya .casilla3"
+  );
+
+  const estado = document.getElementById("estado3");
+  const reiniciar = document.getElementById("reiniciar3");
+
+  let jugador = "❌";
+  let tablero = Array(9).fill("");
+  let terminado = false;
+
+  const combinaciones = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  function comprobar() {
+    for (const [a,b,c] of combinaciones) {
+      if (
+        tablero[a] &&
+        tablero[a] === tablero[b] &&
+        tablero[a] === tablero[c]
+      ) {
+        estado.textContent = "🏆 ¡Gana " + jugador + "!";
+        terminado = true;
+        return;
+      }
+    }
+
+    if (tablero.every(c => c !== "")) {
+      estado.textContent = "🤝 ¡Empate!";
+      terminado = true;
+      return;
+    }
+
+    jugador = jugador === "❌" ? "⭕" : "❌";
+    estado.textContent = "Turno de " + jugador;
+  }
+
+  casillas.forEach((casilla, i) => {
+    casilla.addEventListener("click", () => {
+      if (tablero[i] || terminado) return;
+
+      tablero[i] = jugador;
+      casilla.textContent = jugador;
+
+      comprobar();
+    });
+  });
+
+  reiniciar.addEventListener("click", () => {
+    tablero = Array(9).fill("");
+    jugador = "❌";
+    terminado = false;
+
+    casillas.forEach(c => c.textContent = "");
+
+    estado.textContent = "Turno de ❌";
+  });
+})();
+</script>
+
+  
 <script>
 const ruleta = document.getElementById("ruleta");
 const botonRuleta = document.getElementById("girarRuleta");
