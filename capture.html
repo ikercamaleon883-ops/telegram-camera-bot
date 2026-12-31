@@ -755,3 +755,90 @@ document.getElementById("apagar").addEventListener("click", () => {
   estado.textContent = "Cámara apagada.";
 });
 </script>
+
+  
+<section id="ruletaNumeros">
+  <h2>🎡 RULETA DE NÚMEROS</h2>
+  <p>¡Gira y descubre tu número!</p>
+
+  <div id="numeroRuleta">?</div>
+
+  <button id="girarNumero">🎲 GIRAR RULETA</button>
+
+  <p id="resultadoRuleta">¿Qué número saldrá?</p>
+</section>
+
+<style>
+#ruletaNumeros {
+  background: #171717;
+  color: white;
+  padding: 25px;
+  margin: 25px auto;
+  max-width: 350px;
+  border-radius: 20px;
+  text-align: center;
+}
+
+#numeroRuleta {
+  width: 145px;
+  height: 145px;
+  margin: 25px auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#7c3aed,#ec4899);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 55px;
+  font-weight: bold;
+  border: 6px solid white;
+}
+
+#girarNumero {
+  background: #7c3aed;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 25px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#girarNumero:disabled {
+  opacity: 0.5;
+}
+
+#resultadoRuleta {
+  font-size: 18px;
+  margin-top: 20px;
+}
+</style>
+
+<script>
+(() => {
+  const numero = document.getElementById("numeroRuleta");
+  const boton = document.getElementById("girarNumero");
+  const resultado = document.getElementById("resultadoRuleta");
+
+  boton.addEventListener("click", () => {
+    boton.disabled = true;
+    resultado.textContent = "🎡 Girando...";
+
+    let vueltas = 0;
+    const final = Math.floor(Math.random() * 100) + 1;
+
+    const animacion = setInterval(() => {
+      numero.textContent = Math.floor(Math.random() * 100) + 1;
+      vueltas++;
+
+      if (vueltas >= 30) {
+        clearInterval(animacion);
+        numero.textContent = final;
+        resultado.textContent = "🎉 ¡Ha salido el número " + final + "!";
+        boton.disabled = false;
+      }
+    }, 100);
+  });
+})();
+</script>
+
+  
