@@ -842,3 +842,80 @@ document.getElementById("apagar").addEventListener("click", () => {
 </script>
 
   
+<section id="dadoAleatorio">
+  <h2>🎲 DADO ALEATORIO</h2>
+  <p>Lanza el dado y descubre qué número sale.</p>
+
+  <div id="caraDado">⚀</div>
+
+  <button id="lanzarDado">🎲 LANZAR DADO</button>
+
+  <p id="resultadoDado">¡A ver qué sale!</p>
+</section>
+
+<style>
+#dadoAleatorio {
+  background: #171717;
+  color: white;
+  padding: 25px;
+  margin: 25px auto;
+  max-width: 350px;
+  border-radius: 20px;
+  text-align: center;
+}
+
+#caraDado {
+  font-size: 110px;
+  margin: 20px;
+  color: white;
+}
+
+#lanzarDado {
+  background: #7c3aed;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 25px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#lanzarDado:disabled {
+  opacity: 0.5;
+}
+
+</style>
+
+<script>
+(() => {
+  const dado = document.getElementById("caraDado");
+  const boton = document.getElementById("lanzarDado");
+  const resultado = document.getElementById("resultadoDado");
+
+  const caras = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+  boton.addEventListener("click", () => {
+    boton.disabled = true;
+    resultado.textContent = "🎲 Lanzando...";
+
+    let vueltas = 0;
+    const final = Math.floor(Math.random() * 6);
+
+    const animacion = setInterval(() => {
+      dado.textContent = caras[Math.floor(Math.random() * 6)];
+      dado.style.transform = `rotate(${Math.random() * 30 - 15}deg)`;
+      vueltas++;
+
+      if (vueltas >= 20) {
+        clearInterval(animacion);
+        dado.textContent = caras[final];
+        dado.style.transform = "rotate(0deg)";
+        resultado.textContent = "¡Ha salido un " + (final + 1) + "!";
+        boton.disabled = false;
+      }
+    }, 100);
+  });
+})();
+</script>
+
+  
